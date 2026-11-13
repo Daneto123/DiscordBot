@@ -1,0 +1,33 @@
+# Ботът + Ollama в контейнери:
+#   docker compose up -d
+#   docker compose exec ollama ollama pull qwen3:4b   (веднъж, за да изтегли модела)
+#
+# Ако Ollama вече работи на компютъра, махнете услугата "ollama" и сложете
+# OLLAMA_HOST=http://host.docker.internal:11434 в .env.
+
+services:
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    # С NVIDIA видеокарта (нужен е NVIDIA Container Toolkit) махнете коментарите:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  ollama:

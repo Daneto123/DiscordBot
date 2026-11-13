@@ -1,0 +1,23 @@
+# systemd услуга за Linux / Raspberry Pi: ботът тръгва при включване и се
+# рестартира сам, ако падне.
+#
+#   sudo cp deploy/discordbot.service /etc/systemd/system/
+#   sudo nano /etc/systemd/system/discordbot.service   # сменете User и пътищата
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now discordbot
+#   journalctl -u discordbot -f                        # логове
+
+[Unit]
+Description=Discord бот
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/DiscordBot
+ExecStart=/home/pi/DiscordBot/.venv/bin/python -m bot
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
